@@ -1,0 +1,73 @@
+services:
+  gqrl:
+    build: .
+    image: qsc-node:mainnet
+    container_name: qsc-gqrl
+    restart: unless-stopped
+    entrypoint: ["/scripts/entrypoint-gqrl.sh"]
+    environment:
+      PUBLIC_IP: "${PUBLIC_IP:-}"
+      EL_P2P_PORT: "${EL_P2P_PORT:-30717}"
+      EL_HTTP_PORT: "${EL_HTTP_PORT:-17545}"
+      EL_AUTH_PORT: "${EL_AUTH_PORT:-17551}"
+      EL_BOOTNODES: "${EL_BOOTNODES:-qnode://39d540d5f3e0a36d4cf45196f9b5300c283482477e3e9400cb8ac056c49daaf80701702f9538e7e17a1a5b1cc70e68123f8fa14565ccdefbd8f2e95fd599af23@5.9.123.251:30717?discport=0}"
+      EL_EXTRA: "${EL_EXTRA:-}"
+    ports:
+      - "${EL_P2P_PORT:-30717}:${EL_P2P_PORT:-30717}/tcp"
+      - "${EL_P2P_PORT:-30717}:${EL_P2P_PORT:-30717}/udp"
+      - "127.0.0.1:${EL_HTTP_PORT:-17545}:${EL_HTTP_PORT:-17545}/tcp"
+    volumes:
+      - ./data:/data
+    networks:
+      - qsc
+
+  beacon:
+    image: qsc-node:mainnet
+    container_name: qsc-beacon
+    restart: unless-stopped
+    depends_on:
+      - gqrl
+    entrypoint: ["/scripts/entrypoint-beacon.sh"]
+    environment:
+      PUBLIC_IP: "${PUBLIC_IP:-}"
+      EL_AUTH_HOST: "gqrl"
+      EL_AUTH_PORT: "${EL_AUTH_PORT:-17551}"
+      CL_P2P_TCP_PORT: "${CL_P2P_TCP_PORT:-13717}"
+      CL_P2P_UDP_PORT: "${CL_P2P_UDP_PORT:-12717}"
+      CL_RPC_PORT: "${CL_RPC_PORT:-17000}"
+      CL_GATEWAY_PORT: "${CL_GATEWAY_PORT:-17500}"
+      CL_MONITORING_PORT: "${CL_MONITORING_PORT:-17080}"
+      CL_PEERS: "${CL_PEERS:-/ip4/5.9.123.251/tcp/13717/p2p/16Uiu2HAmGYsL4qKgvSzAehKraYqNueqJrcmMrf4Lwkmf6xyoA9cZ}"
+      CL_EXTRA: "${CL_EXTRA:-}"
+    ports:
+      - "${CL_P2P_TCP_PORT:-13717}:${CL_P2P_TCP_PORT:-13717}/tcp"
+      - "${CL_P2P_UDP_PORT:-12717}:${CL_P2P_UDP_PORT:-12717}/udp"
+      - "127.0.0.1:${CL_GATEWAY_PORT:-17500}:${CL_GATEWAY_PORT:-17500}/tcp"
+      - "127.0.0.1:${CL_RPC_PORT:-17000}:${CL_RPC_PORT:-17000}/tcp"
+    volumes:
+      - ./data:/data
+    networks:
+      - qsc
+
+  validator:
+    image: qsc-node:mainnet
+    container_name: qsc-validator
+    profiles: ["validator"]
+    restart: unless-stopped
+    depends_on:
+      - beacon
+    entrypoint: ["/scripts/entrypoint-validator.sh"]
+    environment:
+      BEACON_RPC_PROVIDER: "beacon:${CL_RPC_PORT:-17000}"
+      FEE_RECIPIENT: "${FEE_RECIPIENT:?Set FEE_RECIPIENT=Q... in .env before starting validator}"
+      GRAFFITI: "${GRAFFITI:-QSC Community Validator}"
+      VAL_MONITORING_PORT: "${VAL_MONITORING_PORT:-17081}"
+    volumes:
+      - ./data:/data
+      - ./validator-wallet:/validator-wallet
+    networks:
+      - qsc
+
+networks:
+  qsc:
+    driver: bridge
