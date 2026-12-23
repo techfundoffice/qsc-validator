@@ -59,7 +59,7 @@ services:
     entrypoint: ["/scripts/entrypoint-validator.sh"]
     environment:
       BEACON_RPC_PROVIDER: "beacon:${CL_RPC_PORT:-17000}"
-      FEE_RECIPIENT: "${FEE_RECIPIENT:?Set FEE_RECIPIENT=Q... in .env before starting validator}"
+      FEE_RECIPIENT: "${FEE_RECIPIENT:-}"
       GRAFFITI: "${GRAFFITI:-QSC Community Validator}"
       VAL_MONITORING_PORT: "${VAL_MONITORING_PORT:-17081}"
     volumes:

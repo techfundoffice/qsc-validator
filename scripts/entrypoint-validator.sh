@@ -2,6 +2,10 @@
 set -euo pipefail
 mkdir -p /data/validator
 
+if [ -z "${FEE_RECIPIENT:-}" ]; then
+  echo "[qsc-validator] ERROR: Set FEE_RECIPIENT=Q... in .env before starting validator." >&2
+  exit 1
+fi
 if [ ! -d /validator-wallet/direct ]; then
   echo "[qsc-validator] ERROR: No validator wallet found in ./validator-wallet/direct." >&2
   echo "[qsc-validator] Run ./scripts/generate-keys.sh or import your keystore first." >&2
