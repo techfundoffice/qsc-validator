@@ -32,4 +32,14 @@ ARGS=(
 [ -n "${EL_BOOTNODES:-}" ] && ARGS+=(--bootnodes "${EL_BOOTNODES}")
 [ -n "${EL_EXTRA:-}" ] && ARGS+=(${EL_EXTRA})
 
+
+if [ -n "${EL_BOOTNODES:-}" ]; then
+  (
+    for i in $(seq 1 30); do [ -S /data/gqrl/gqrl.ipc ] && break; sleep 1; done
+    for n in ${EL_BOOTNODES//,/ }; do
+      gqrl attach --exec "admin.addPeer(\"$n\")" /data/gqrl/gqrl.ipc >/dev/null 2>&1 || true
+    done
+  ) &
+fi
+
 exec gqrl "${ARGS[@]}"
