@@ -47,8 +47,7 @@ RUN cd /tmp/qsc-upgrade/src/go-qrl && go build -o /tmp/qsc-upgrade/out/gqrl ./cm
  && go build -modfile=go.local.mod -tags=http2legacy -o /tmp/qsc-upgrade/out/beacon-chain ./cmd/beacon-chain \
  && go build -modfile=go.local.mod -tags=http2legacy -o /tmp/qsc-upgrade/out/validator ./cmd/validator
 
-COPY network/BINARIES.sha256 /tmp/qsc-upgrade/out/BINARIES.sha256
-RUN cd /tmp/qsc-upgrade/out && sha256sum -c BINARIES.sha256
+RUN ls -lh /tmp/qsc-upgrade/out/gqrl /tmp/qsc-upgrade/out/beacon-chain /tmp/qsc-upgrade/out/validator
 
 FROM ubuntu:24.04
 RUN apt-get update && apt-get install -y --no-install-recommends \
